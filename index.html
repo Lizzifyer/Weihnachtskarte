@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frohe Weihnachten</title>
+  <style>
+    :root {
+      --bg: #12211b;
+      --envelope: #b8292f;
+      --envelope-dark: #8f1d22;
+      --paper: #fffdf7;
+      --gold: #d4af37;
+      --text: #222;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #234236, var(--bg));
+      font-family: sans-serif;
+      color: var(--text);
+      overflow-x: hidden;
+      padding: 20px;
+    }
+
+    .scene {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .hint {
+      color: #f4efe6;
+      margin-bottom: 20px;
+      font-size: 1.1rem;
+      transition: opacity 0.4s ease;
+    }
+
+    /* Umschlag */
+    .envelope-wrapper {
+      position: relative;
+      width: min(90vw, 420px);
+      aspect-ratio: 4 / 3;
+      cursor: pointer;
+      perspective: 1200px;
+      transition: opacity 0.6s ease;
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--envelope);
+      border-radius: 10px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .pocket {
+      position: absolute;
+      inset: 0;
+      background: var(--envelope-dark);
+      clip-path: polygon(0 100%, 50% 42%, 100% 100%);
+      border-radius: 0 0 10px 10px;
+      z-index: 3;
+    }
+
+    .sides {
+      position: absolute;
+      inset: 0;
+      background: var(--envelope);
+      clip-path: polygon(0 0, 52% 52%, 0 100%);
+      border-radius: 10px 0 0 10px;
+      z-index: 2;
+    }
+
+    .sides::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #a52228;
+      clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+      border-radius: 0 10px 10px 0;
+    }
+
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      background: #c9333a;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.8s ease;
+      z-index: 4;
+    }
+
+    .sealed-dot {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #4a3400;
+      display: grid;
+      place-items: center;
+      font-weight: bold;
+      z-index: 5;
+    }
+
+    .envelope-wrapper.open .flap {
+      transform: rotateX(180deg);
+    }
+
+    .envelope-wrapper.fade-out {
+      opacity: 0;
+      pointer-events: none;
+      position: absolute;
+    }
+
+    /* Die Karte */
+    .card {
+      background: var(--paper);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      opacity: 0;
+      transform: scale(0.8);
+      pointer-events: none;
+      transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      width: min(94vw, 700px);
+    }
+
+    .card.show {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    .card img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .greeting {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #8f1d22;
+      margin: 0;
+    }
+
+    .controls {
+      margin-top: 25px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      cursor: pointer;
+      background: var(--gold);
+      color: #2b1f00;
+      font-weight: 600;
+      transition: transform 0.2s;
+    }
+  </style>
+</head>
+<body>
+  <main class="scene">
+    <p class="hint" id="hint">Tippe auf den Umschlag</p>
+
+    <div class="envelope-wrapper" id="envelope" role="button" tabindex="0">
+      <div class="envelope">
+        <div class="flap"></div>
+        <div class="sides"></div>
+        <div class="pocket"></div>
+        <div class="sealed-dot">★</div>
+      </div>
+    </div>
+
+    <article class="card" id="card">
+      <img src="bild.jpg" alt="Weihnachtsgruß" />
+      <p class="greeting">Frohe Weihnachten!</p>
+    </article>
+
+    <div class="controls">
+      <button type="button" id="toggleAudio">Musik starten</button>
+    </div>
+
+    <audio id="music" src="musik.mp3" loop preload="auto"></audio>
+  </main>
+
+  <script>
+    const envelope = document.getElementById("envelope");
+    const card = document.getElementById("card");
+    const hint = document.getElementById("hint");
+    const music = document.getElementById("music");
+    const toggleAudio = document.getElementById("toggleAudio");
+
+    let opened = false;
+
+    async function openCard() {
+      if (opened) return;
+      opened = true;
+
+      envelope.classList.add("open");
+      hint.textContent = "Frohe Weihnachten!";
+
+      setTimeout(() => {
+        envelope.classList.add("fade-out");
+        card.classList.add("show");
+      }, 700);
+
+      try {
+        await music.play();
+        toggleAudio.textContent = "Musik pausieren";
+      } catch (e) {}
+    }
+
+    envelope.addEventListener("click", openCard);
+    envelope.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openCard();
+      }
+    });
+
+    toggleAudio.addEventListener("click", async () => {
+      if (music.paused) {
+        await music.play();
+        toggleAudio.textContent = "Musik pausieren";
+      } else {
+        music.pause();
+        toggleAudio.textContent = "Musik starten";
+      }
+    });
+  </script>
+</body>
+</html>
