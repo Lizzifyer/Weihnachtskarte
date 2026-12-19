@@ -1,0 +1,613 @@
+```html
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frohe Weihnachten!</title>
+    <!-- Einbindung von Tailwind CSS für modernes Styling und Responsiveness -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Einbindung eleganter Google Fonts (Festliche Schreibschrift & gut lesbare Serifen/Sans-Serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+   
+    <style>
+        /* Grundlegende Seiten-Styles & tiefes Tannengrün mit Farbverlauf */
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 30%, #1b4d3e 0%, #0d2b22 60%, #061812 100%);
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-festive {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        .font-serif-elegant {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Schneeflocken-Canvas liegt im Hintergrund */
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Container für den Briefumschlag (3D-Perspektive) */
+        .scene {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100vh;
+            perspective: 1200px;
+        }
+
+        /* Der Briefumschlag */
+        .envelope-wrapper {
+            position: relative;
+            width: 320px;
+            height: 220px;
+            cursor: pointer;
+            transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+            margin-top: 40px;
+        }
+
+        /* Responsivität für etwas größere Bildschirme */
+        @media (min-width: 640px) {
+            .envelope-wrapper {
+                width: 420px;
+                height: 280px;
+            }
+        }
+
+        /* Leichtes Schweben, solange er geschlossen ist */
+        .envelope-wrapper:not(.open):hover {
+            transform: translateY(-6px) scale(1.02);
+        }
+
+        /* Rückseite des Umschlags */
+        .envelope-back {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(145deg, #8b1218, #5c0a0e);
+            border-radius: 12px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 30px rgba(168, 28, 36, 0.25);
+            z-index: 1;
+        }
+
+        /* Das Blatt Papier (Die Weihnachtskarte im Inneren) */
+        .card {
+            position: absolute;
+            bottom: 10px;
+            left: 5%;
+            width: 90%;
+            height: 90%;
+            background: #fdfbf7; /* Warmes Cremeweiß */
+            border-radius: 8px;
+            z-index: 2;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            transition: all 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            color: #1f2937;
+            overflow: hidden;
+            border: 1px solid #e5d8c5;
+        }
+
+        /* Wenn der Umschlag geöffnet wird, gleitet die Karte nach oben und vergrößert sich */
+        .envelope-wrapper.open .card {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            bottom: auto;
+            width: 92vw;
+            max-width: 460px;
+            height: auto;
+            max-height: 85vh;
+            overflow-y: auto;
+            transform: translate(-50%, -50%) scale(1);
+            z-index: 50;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(212, 175, 55, 0.4);
+            padding: 28px 24px;
+            border-radius: 16px;
+        }
+
+        /* Verzögerte Einblendung des Karteninhalts für Eleganz */
+        .card-content {
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 0.6s ease 0.5s, transform 0.6s ease 0.5s;
+            width: 100%;
+        }
+
+        .envelope-wrapper.open .card-content {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Vordere Falten des Umschlags (links, rechts, unten) */
+        .envelope-front {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .envelope-front::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 160px solid #a31621;
+            border-right: 160px solid #96141e;
+            border-top: 110px solid transparent;
+            border-bottom: 110px solid #8a111a;
+        }
+
+        @media (min-width: 640px) {
+            .envelope-front::before {
+                border-left: 210px solid #a31621;
+                border-right: 210px solid #96141e;
+                border-top: 140px solid transparent;
+                border-bottom: 140px solid #8a111a;
+            }
+        }
+
+        /* Untere Dreiecksklappe mit leichtem Schatten für Tiefe */
+        .envelope-bottom-flap {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            z-index: 4;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            border-bottom: 125px solid #b51a26;
+            filter: drop-shadow(0 -3px 6px rgba(0, 0, 0, 0.2));
+            border-radius: 0 0 12px 12px;
+            pointer-events: none;
+        }
+
+        @media (min-width: 640px) {
+            .envelope-bottom-flap {
+                border-left: 210px solid transparent;
+                border-right: 210px solid transparent;
+                border-bottom: 160px solid #b51a26;
+            }
+        }
+
+        /* Obere Klappe des Umschlags (öffnet sich in 3D) */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            z-index: 5;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            border-top: 125px solid #c41e2b;
+            transform-origin: top center;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s linear 0.35s;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+        }
+
+        @media (min-width: 640px) {
+            .envelope-flap {
+                border-left: 210px solid transparent;
+                border-right: 210px solid transparent;
+                border-top: 160px solid #c41e2b;
+            }
+        }
+
+        /* Zustand wenn Umschlag offen ist: Klappe dreht sich nach hinten weg */
+        .envelope-wrapper.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+
+        /* Goldenes Siegel / Button in der Mitte */
+        .wax-seal {
+            position: absolute;
+            top: 120px;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 64px;
+            height: 64px;
+            background: radial-gradient(circle at 30% 30%, #f9e29c, #d4af37 60%, #997a15 100%);
+            border-radius: 50%;
+            z-index: 6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.6);
+            border: 2px solid #fcebb6;
+            transition: transform 0.4s ease, opacity 0.3s ease;
+            animation: pulse-gold 2.2s infinite;
+        }
+
+        @media (min-width: 640px) {
+            .wax-seal {
+                top: 155px;
+                width: 72px;
+                height: 72px;
+            }
+        }
+
+        .envelope-wrapper.open .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.5);
+            pointer-events: none;
+            animation: none;
+        }
+
+        @keyframes pulse-gold {
+            0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.7), 0 6px 16px rgba(0, 0, 0, 0.4); }
+            70% { box-shadow: 0 0 0 14px rgba(212, 175, 55, 0), 0 6px 16px rgba(0, 0, 0, 0.4); }
+            100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0), 0 6px 16px rgba(0, 0, 0, 0.4); }
+        }
+
+        /* Dezenter Hinweis unter dem Umschlag */
+        .hint-text {
+            margin-top: 28px;
+            font-size: 0.95rem;
+            letter-spacing: 0.08em;
+            color: #e2e8f0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            transition: opacity 0.4s ease;
+        }
+
+        .envelope-wrapper.open + .hint-text {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Schöner Scrollbar für die Karte auf sehr kleinen Handys */
+        .card::-webkit-scrollbar {
+            width: 5px;
+        }
+        .card::-webkit-scrollbar-thumb {
+            background: #d4af37;
+            border-radius: 10px;
+        }
+
+        /* Backdrop hinter der geöffneten Karte */
+        .card-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 24, 18, 0.65);
+            backdrop-filter: blur(4px);
+            z-index: 40;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .card-backdrop.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===================================================================== -->
+    <!-- MUSIK-EINSTELLUNG (HTML5 AUDIO)                                       -->
+    <!-- So fügst du deine eigene Musik ein:                                   -->
+    <!-- Ersetze "deine-weihnachtsmusik.mp3" durch den Dateinamen oder den     -->
+    <!-- Online-Link zu deiner MP3-Datei (z. B. im selben Ordner ablegen).     -->
+    <!-- ===================================================================== -->
+    <audio id="bg-music" loop preload="auto">
+        <source src="deine-weihnachtsmusik.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Dezenter Mute/Unmute Button oben rechts -->
+    <button id="music-toggle" aria-label="Musik umschalten" class="fixed top-4 right-4 z-[60] flex items-center gap-2 px-3 py-2 rounded-full bg-black/30 hover:bg-black/50 border border-amber-300/40 backdrop-blur-md text-amber-200 transition-all shadow-lg active:scale-95">
+        <!-- Lautsprecher-Icon (An) -->
+        <svg id="icon-sound-on" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <!-- Lautsprecher-Icon (Aus / Stumm) -->
+        <svg id="icon-sound-off" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <line stroke-linecap="round" stroke-linejoin="round" x1="23" y1="9" x2="17" y2="15"></line>
+            <line stroke-linecap="round" stroke-linejoin="round" x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <span id="music-label" class="text-xs font-medium tracking-wide hidden sm:inline">Musik an</span>
+    </button>
+
+    <!-- Schneeflocken-Animation im Hintergrund -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Abgedunkelter Hintergrund, wenn die Karte geöffnet ist -->
+    <div id="card-backdrop" class="card-backdrop"></div>
+
+    <!-- Hauptbereich -->
+    <main class="scene">
+        <!-- Kleiner Willkommensgruß über dem Umschlag -->
+        <h1 id="top-title" class="font-festive text-4xl sm:text-5xl text-amber-200 drop-shadow-lg mb-2 text-center px-4 transition-opacity duration-500">
+            Eine kleine Überraschung...
+        </h1>
+
+        <!-- Interaktiver Briefumschlag -->
+        <div id="envelope" class="envelope-wrapper" role="button" tabindex="0" aria-label="Weihnachtskarte öffnen">
+           
+            <!-- Rückseite -->
+            <div class="envelope-back"></div>
+
+            <!-- Das Blatt Papier (Die eigentliche Weihnachtskarte) -->
+            <div class="card">
+                <div class="card-content">
+                    <!-- Schließen-Button oben rechts auf der Karte -->
+                    <button id="close-card-btn" aria-label="Karte schließen" class="absolute top-3 right-3 p-1.5 rounded-full text-gray-400 hover:text-red-800 hover:bg-red-50 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+
+                    <!-- Goldene Zierlinie oben -->
+                    <div class="w-16 h-0.5 bg-gradient-to-r from-transparent via-amber-500 to-transparent mx-auto mb-4"></div>
+
+                    <!-- ===================================================================== -->
+                    <!-- EIGENES BILD EINFÜGEN                                                 -->
+                    <!-- Ersetze die URL im 'src="..."' Attribut durch den Dateinamen deines   -->
+                    <!-- Bildes (z. B. "mein-foto.jpg") oder einen direkten Bild-Link.         -->
+                    <!-- ===================================================================== -->
+                    <div class="w-full rounded-xl overflow-hidden shadow-md border-2 border-amber-100 mb-5 bg-emerald-950/5">
+                        <img
+                            src="https://placehold.co/600x400/1b4d3e/fcebb6?text=Dein+Weihnachtsbild"
+                            onerror="this.src='https://placehold.co/600x400/1b4d3e/fcebb6?text=Bild+nicht+gefunden'"
+                            alt="Festliches Weihnachtsbild"
+                            class="w-full h-auto max-h-56 object-cover"
+                        >
+                    </div>
+
+                    <!-- Überschrift der Karte -->
+                    <h2 class="font-festive text-4xl sm:text-5xl text-red-800 mb-2 leading-tight">
+                        Frohe Weihnachten!
+                    </h2>
+
+                    <!-- ===================================================================== -->
+                    <!-- PERSÖNLICHER TEXT                                                     -->
+                    <!-- Hier kannst du deinen eigenen Weihnachtsgruß für deinen Kollegen      -->
+                    <!-- beliebig anpassen.                                                    -->
+                    <!-- ===================================================================== -->
+                    <p class="font-serif-elegant italic text-amber-700 text-sm mb-3">
+                        Lieber Kollege,
+                    </p>
+                    <p class="text-gray-700 text-sm sm:text-base leading-relaxed mb-5 px-2">
+                        ich wünsche dir und deinen Liebsten ein wundervolles, besinnliches Weihnachtsfest,
+                        erholsame Feiertage und viel Gesundheit sowie Erfolg für das neue Jahr.
+                        Danke für die tolle Zusammenarbeit!
+                    </p>
+
+                    <!-- Unterschrift -->
+                    <p class="font-festive text-3xl text-emerald-900 mt-2">
+                        Herzliche Grüße
+                    </p>
+
+                    <!-- Goldene Zierlinie unten -->
+                    <div class="w-24 h-0.5 bg-gradient-to-r from-transparent via-amber-500 to-transparent mx-auto mt-5"></div>
+                </div>
+            </div>
+
+            <!-- Vordere Seitenfalten -->
+            <div class="envelope-front"></div>
+           
+            <!-- Untere Klappe -->
+            <div class="envelope-bottom-flap"></div>
+
+            <!-- Obere Klappe (Animiert in 3D) -->
+            <div class="envelope-flap"></div>
+
+            <!-- Goldenes Wachssiegel zum Anklicken -->
+            <div class="wax-seal">
+                <span class="text-red-900 text-lg leading-none"></span>
+                <span class="text-[9px] font-bold uppercase tracking-widest text-red-950 mt-0.5">Öffnen</span>
+            </div>
+        </div>
+
+        <!-- Kleiner Hinweis -->
+        <p id="hint-text" class="hint-text uppercase text-xs font-medium tracking-widest">
+            Tippe auf den Umschlag
+        </p>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT: SCHNEEFLOCKEN, UMSCHLAG-ANIMATION & MUSIKSTEUERUNG        -->
+    <!-- ===================================================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- 1. Elemente referenzieren ---
+            const envelope = document.getElementById('envelope');
+            const closeBtn = document.getElementById('close-card-btn');
+            const backdrop = document.getElementById('card-backdrop');
+            const topTitle = document.getElementById('top-title');
+            const hintText = document.getElementById('hint-text');
+
+            const audio = document.getElementById('bg-music');
+            const musicToggle = document.getElementById('music-toggle');
+            const iconSoundOn = document.getElementById('icon-sound-on');
+            const iconSoundOff = document.getElementById('icon-sound-off');
+            const musicLabel = document.getElementById('music-label');
+
+            let isMusicPlaying = false;
+            let hasUserInteracted = false;
+
+            // --- 2. Musik-Funktionen ---
+            function updateMusicUI() {
+                if (isMusicPlaying && !audio.muted) {
+                    iconSoundOn.classList.remove('hidden');
+                    iconSoundOff.classList.add('hidden');
+                    musicLabel.textContent = 'Musik an';
+                } else {
+                    iconSoundOn.classList.add('hidden');
+                    iconSoundOff.classList.remove('hidden');
+                    musicLabel.textContent = 'Musik aus';
+                }
+            }
+
+            function startMusic() {
+                if (!hasUserInteracted) {
+                    hasUserInteracted = true;
+                    audio.volume = 0.5; // Angenehme Startlautstärke (50%)
+                    audio.play().then(() => {
+                        isMusicPlaying = true;
+                        updateMusicUI();
+                    }).catch((err) => {
+                        // Falls keine MP3-Datei hinterlegt ist, keinen Fehler anzeigen
+                        console.log('Hinweis: Musikdatei konnte nicht gestartet werden.', err);
+                        isMusicPlaying = false;
+                        updateMusicUI();
+                    });
+                }
+            }
+
+            // Mute/Unmute Button
+            musicToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!isMusicPlaying) {
+                    audio.muted = false;
+                    audio.play().then(() => {
+                        isMusicPlaying = true;
+                        updateMusicUI();
+                    }).catch(() => {});
+                } else {
+                    audio.muted = !audio.muted;
+                    updateMusicUI();
+                }
+            });
+
+            // --- 3. Briefumschlag öffnen & schließen ---
+            function openEnvelope() {
+                if (!envelope.classList.contains('open')) {
+                    envelope.classList.add('open');
+                    backdrop.classList.add('visible');
+                    topTitle.style.opacity = '0';
+                    hintText.style.opacity = '0';
+                    startMusic(); // Startet die Musik automatisch beim ersten Klick
+                }
+            }
+
+            function closeEnvelope(e) {
+                if (e) e.stopPropagation();
+                envelope.classList.remove('open');
+                backdrop.classList.remove('visible');
+                topTitle.style.opacity = '1';
+                hintText.style.opacity = '1';
+            }
+
+            envelope.addEventListener('click', openEnvelope);
+            envelope.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openEnvelope();
+                }
+            });
+
+            closeBtn.addEventListener('click', closeEnvelope);
+            backdrop.addEventListener('click', closeEnvelope);
+
+            // --- 4. Schneeflocken-Animation (Canvas) ---
+            const canvas = document.getElementById('snow-canvas');
+            const ctx = canvas.getContext('2d');
+
+            let width, height;
+            let snowflakes = [];
+
+            function resizeCanvas() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            // Anzahl der Schneeflocken je nach Bildschirmgröße
+            const flakeCount = window.innerWidth < 640 ? 60 : 120;
+
+            class Snowflake {
+                constructor() {
+                    this.reset(true);
+                }
+
+                reset(initial = false) {
+                    this.x = Math.random() * width;
+                    this.y = initial ? Math.random() * height : -10;
+                    this.radius = Math.random() * 2.8 + 1;
+                    this.speedY = Math.random() * 1.1 + 0.4;
+                    this.speedX = Math.random() * 0.6 - 0.3;
+                    this.opacity = Math.random() * 0.6 + 0.25;
+                    this.wobble = Math.random() * Math.PI * 2;
+                    this.wobbleSpeed = Math.random() * 0.02 + 0.005;
+                }
+
+                update() {
+                    this.y += this.speedY;
+                    this.wobble += this.wobbleSpeed;
+                    this.x += this.speedX + Math.sin(this.wobble) * 0.4;
+
+                    // Wenn die Flocke unten aus dem Bild fällt, oben neu starten
+                    if (this.y > height + 10) {
+                        this.reset(false);
+                    }
+                    if (this.x > width + 10) this.x = -10;
+                    if (this.x < -10) this.x = width + 10;
+                }
+
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                    ctx.fill();
+                }
+            }
+
+            for (let i = 0; i < flakeCount; i++) {
+                snowflakes.push(new Snowflake());
+            }
+
+            function animateSnow() {
+                ctx.clearRect(0, 0, width, height);
+                for (let i = 0; i < snowflakes.length; i++) {
+                    snowflakes[i].update();
+                    snowflakes[i].draw();
+                }
+                requestAnimationFrame(animateSnow);
+            }
+
+            animateSnow();
+        });
+    </script>
+</body>
+</html>
+```
