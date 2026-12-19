@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+
+<html lang="de">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Weihnachtsgrüße</title>
+
+    <style>
+
+        body {
+
+            margin: 0;
+
+            padding: 0;
+
+            background-color: #0A3A2C;
+
+            height: 100vh;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            overflow: hidden;
+
+            font-family: Arial, sans-serif;
+
+        }
+
+
+
+        /* Schnee-Effekt */
+
+        .snowflake {
+
+            position: absolute;
+
+            background-color: white;
+
+            border-radius: 50%;
+
+            pointer-events: none;
+
+            animation: fall linear infinite;
+
+        }
+
+
+
+        @keyframes fall {
+
+            0% { transform: translateY(-10px); opacity: 0.8; }
+
+            100% { transform: translateY(100vh); opacity: 0.2; }
+
+        }
+
+
+
+        /* Umschlag Container */
+
+        .envelope-wrapper {
+
+            position: relative;
+
+            cursor: pointer;
+
+            z-index: 10;
+
+        }
+
+
+
+        .envelope {
+
+            width: 300px;
+
+            height: 200px;
+
+            background-color: #A31D1D;
+
+            position: relative;
+
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+
+            border-radius: 0 0 10px 10px;
+
+            transition: transform 0.6s;
+
+        }
+
+
+
+        .envelope::before {
+
+            content: '';
+
+            position: absolute;
+
+            top: 0;
+
+            left: 0;
+
+            border-left: 150px solid transparent;
+
+            border-right: 150px solid transparent;
+
+            border-top: 100px solid #8A1717;
+
+        }
+
+
+
+        .seal {
+
+            width: 50px;
+
+            height: 50px;
+
+            background-color: #D4AF37;
+
+            border-radius: 50%;
+
+            position: absolute;
+
+            top: 75px;
+
+            left: 125px;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            font-weight: bold;
+
+            color: #554200;
+
+        }
+
+
+
+        /* Karte im Umschlag */
+
+        .letter {
+
+            position: absolute;
+
+            top: 20px;
+
+            left: 20px;
+
+            width: 260px;
+
+            height: 0;
+
+            background-color: #F8F6F0;
+
+            transition: all 1s ease-in-out;
+
+            overflow: hidden;
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+            justify-content: center;
+
+            text-align: center;
+
+            padding: 0 20px;
+
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+
+            z-index: 5;
+
+        }
+
+
+
+        .envelope-wrapper.open .letter {
+
+            height: 380px;
+
+            top: -200px;
+
+        }
+
+
+
+        .letter img {
+
+            max-width: 150px;
+
+            height: auto;
+
+            margin-bottom: 10px;
+
+            border-radius: 5px;
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+
+    <div class="envelope-wrapper" onclick="openCard()">
+
+        <div class="envelope">
+
+            <div class="seal">★</div>
+
+        </div>
+
+        <div class="letter">
+
+            <img src="bild.jpg" alt="Weihnachtsbild">
+
+            <h2>Frohe Weihnachten!</h2>
+
+            <p>Ich wünsche dir eine wunderbare Weihnachtszeit.</p>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- Audio für selbst komponierte Musik -->
+
+    <audio id="music" src="musik.mp3" loop></audio>
+
+
+
+    <script>
+
+        // Schneeflocken generieren
+
+        for (let i = 0; i < 50; i++) {
+
+            const snowflake = document.createElement('div');
+
+            snowflake.classList.add('snowflake');
+
+            snowflake.style.left = Math.random() * 100 + 'vw';
+
+            snowflake.style.animationDuration = Math.random() * 3 + 2 + 's';
+
+            snowflake.style.animationDelay = Math.random() * 2 + 's';
+
+            snowflake.style.width = Math.random() * 5 + 2 + 'px';
+
+            snowflake.style.height = snowflake.style.width;
+
+            document.body.appendChild(snowflake);
+
+        }
+
+
+
+        // Umschlag öffnen und Musik starten
+
+        function openCard() {
+
+            const wrapper = document.querySelector('.envelope-wrapper');
+
+            const music = document.getElementById('music');
+
+            
+
+            if (!wrapper.classList.contains('open')) {
+
+                wrapper.classList.add('open');
+
+                music.play();
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>
+
